@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 @RequestMapping("/api/health")
 public class HealthController{
 
-@GetMapping("/path")
+@GetMapping
 public String healthCheck() {
     return "Finsight API is running";
 }

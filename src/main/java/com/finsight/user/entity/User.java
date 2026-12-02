@@ -15,10 +15,12 @@ import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
- @Getter 
+import lombok.Setter;
+
+@Getter
 @Entity
 @Table(name = "users")
-@NoArgsConstructor(access=AccessLevel.PROTECTED)
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class User {
 
     @Id
@@ -26,18 +28,22 @@ public class User {
     @Column(name = "id")
     private Long id;
 
+    @Setter
     @Column(name = "first_name", nullable = false, length = 100)
     private String firstName;
 
+    @Setter
     @Column(name = "last_name", length = 100)
     private String lastName;
 
     @Column(name = "email", nullable = false, length = 255)
     private String email;
 
+    @Setter
     @Column(name = "phone", length = 20)
     private String phone;
 
+    @Setter
     @Column(name = "birthday")
     private LocalDate birthday;
 
@@ -47,13 +53,49 @@ public class User {
     @Column(name = "deleted_at")
     private Instant deletedAt;
 
-    @Column(name = "created_at", nullable = false,updatable =false)
-    @CreationTimestamp 
+    @CreationTimestamp
+    @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
+    @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
-        @UpdateTimestamp 
-
     private Instant updatedAt;
 
+    public void requestDeletion() {
+        if (this.deletedAt != null) {
+            return; // zaten talep edilmiş, 30 günlük süre sıfırlanmasın
+        }
+        this.deletedAt = Instant.now();
+    }
+
+    public void restore() {
+        if (this.deletedAt == null) {
+            return; // silinmemiş hesap, geri alınacak bir şey yok
+        }
+        this.deletedAt = null;
+    }
+
+    public void verifyEmail() {
+        this.emailVerified = true;
+    }
+
+    public void changeEmail(String newEmail) {
+        if (this.email.equals(newEmail)) {
+            return; // aynı email: doğrulama boşuna sıfırlanmasın
+        }
+        this.email = newEmail;
+        this.emailVerified = false;
+    }
+public boolean equals(Object o){
+    if(this==o)return true;
+    if(!(o instanceof User other)) return false;
+        return id != null && id.equals(other.getId());
+
+
+}
+    // TODO: equals ve hashCode buraya
+    public int hashCode(){
+
+            return User.class.hashCode();
+    }
 }
