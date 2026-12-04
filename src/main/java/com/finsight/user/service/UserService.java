@@ -2,10 +2,13 @@ package com.finsight.user.service;
 
 import java.util.Locale;
 
+import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.finsight.user.entity.User;
+import com.finsight.user.exception.EmailAlreadyExistsException;
 import com.finsight.user.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -13,6 +16,8 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class UserService {
+
+    private static final String EMAIL_UNIQUE_CONSTRAINT = "uk_users_email";
 
     private final UserRepository userRepository;
 
@@ -23,7 +28,25 @@ public class UserService {
     @Transactional
     public Long createUser(String firstName, String lastName, String email) {
         User user = User.create(firstName, lastName, normalize(email));
-        return userRepository.save(user).getId();
+        try {
+            return userRepository.save(user).getId();
+        } catch (DataIntegrityViolationException e) {
+            if (isEmailUniqueViolation(e)) {
+                throw new EmailAlreadyExistsException(email);
+            }
+            throw e;
+        }
+    }
+
+    private boolean isEmailUniqueViolation(DataIntegrityViolationException e) {
+        Throwable cause = e;
+        while (cause != null) {
+            if (cause instanceof ConstraintViolationException cve) {
+                return EMAIL_UNIQUE_CONSTRAINT.equalsIgnoreCase(cve.getConstraintName());
+            }
+            cause = cause.getCause();
+        }
+        return false;
     }
 
     private String normalize(String email) {
