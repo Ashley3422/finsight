@@ -2,6 +2,7 @@ package com.finsight.user.entity;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Objects;
 
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -61,6 +62,20 @@ public class User {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    // ---------- Oluşturma ----------
+
+    private User(String firstName, String lastName, String email) {
+        this.firstName = Objects.requireNonNull(firstName, "isim boş olamaz");
+        this.lastName = lastName;
+        this.email = Objects.requireNonNull(email, "email boş olamaz");
+    }
+
+    public static User create(String firstName, String lastName, String email) {
+        return new User(firstName, lastName, email);
+    }
+
+    // ---------- İş metodları ----------
+
     public void requestDeletion() {
         if (this.deletedAt != null) {
             return; // zaten talep edilmiş, 30 günlük süre sıfırlanmasın
@@ -86,16 +101,18 @@ public class User {
         this.email = newEmail;
         this.emailVerified = false;
     }
-public boolean equals(Object o){
-    if(this==o)return true;
-    if(!(o instanceof User other)) return false;
+
+    // ---------- equals / hashCode ----------
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof User other)) return false;
         return id != null && id.equals(other.getId());
+    }
 
-
-}
-    // TODO: equals ve hashCode buraya
-    public int hashCode(){
-
-            return User.class.hashCode();
+    @Override
+    public int hashCode() {
+        return User.class.hashCode(); // sabit: hiç değişmez
     }
 }
