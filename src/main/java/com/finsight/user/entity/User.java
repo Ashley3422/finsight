@@ -76,11 +76,11 @@ public class User {
 
     // ---------- İş metodları ----------
 
-    public void requestDeletion() {
+    public void requestDeletion(Instant now) {
         if (this.deletedAt != null) {
             return; // zaten talep edilmiş, 30 günlük süre sıfırlanmasın
         }
-        this.deletedAt = Instant.now();
+        this.deletedAt = Objects.requireNonNull(now, "now zorunlu");
     }
 
     public void restore() {

@@ -71,8 +71,8 @@ public class UserIdentity {
         return new UserIdentity(userId, provider, providerUserId, null);
     }
 
-    public void recordLogin() {
-        this.lastLoginAt = Instant.now();
+    public void recordLogin(Instant now) {
+        this.lastLoginAt = Objects.requireNonNull(now, "now zorunlu");
     }
 
     public void changePassword(String newPasswordHash) {

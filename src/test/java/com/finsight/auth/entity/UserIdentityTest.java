@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
+import java.time.Instant;
+
 import org.junit.jupiter.api.Test;
 
 class UserIdentityTest {
@@ -82,5 +84,20 @@ class UserIdentityTest {
         assertThatIllegalStateException()
                 .isThrownBy(() -> identity.changePassword("yeni-hash"))
                 .withMessage("Sadece LOCAL kimliğin şifresi olur");
+    }
+
+    // ---------- recordLogin() ----------
+
+    @Test
+    void recordLogin_setsLastLoginAt() {
+        // Arrange
+        UserIdentity identity = UserIdentity.local(1L, "hash2345");
+        Instant now = Instant.parse("2026-12-05T12:00:00Z");
+
+        // Act
+        identity.recordLogin(now);
+
+        // Assert
+        assertThat(identity.getLastLoginAt()).isEqualTo(now);
     }
 }
