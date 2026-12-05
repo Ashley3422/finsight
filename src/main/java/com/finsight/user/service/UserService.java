@@ -1,6 +1,7 @@
 package com.finsight.user.service;
 
 import java.util.Locale;
+import java.util.Optional;
 
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -51,7 +52,10 @@ public class UserService {
         }
         return false;
     }
-
+public Optional<Long>findIdByEmail(String email){
+    return userRepository.findByEmail(normalize(email))
+    .map(User::getId);
+}
     private String normalize(String email) {
         return email.trim().toLowerCase(Locale.ROOT);
     }
