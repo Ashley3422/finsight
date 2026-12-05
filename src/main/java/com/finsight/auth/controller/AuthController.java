@@ -10,7 +10,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.finsight.auth.dto.RegisterRequest;
 import com.finsight.auth.dto.RegisterResponse;
 import com.finsight.auth.service.AuthService;
-
+import com.finsight.auth.dto.LoginRequest;
+import com.finsight.auth.dto.LoginResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 @RestController 
@@ -22,8 +23,10 @@ public class AuthController {
     @ResponseStatus(HttpStatus.CREATED)
     public RegisterResponse register(@Valid @RequestBody  RegisterRequest request) {
             return authService.register(request);
-        
-      
     }
-    
+
+    @PostMapping("/login")
+    public LoginResponse login(@Valid @RequestBody LoginRequest request) {
+        return authService.login(request);
+    }
 }
