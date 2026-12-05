@@ -7,6 +7,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.finsight.user.dto.CreatedUser;
 import com.finsight.user.entity.User;
 import com.finsight.user.exception.EmailAlreadyExistsException;
 import com.finsight.user.repository.UserRepository;
@@ -26,13 +27,15 @@ public class UserService {
     }
 
     @Transactional
-    public Long createUser(String firstName, String lastName, String email) {
-        User user = User.create(firstName, lastName, normalize(email));
+    public CreatedUser createUser(String firstName, String lastName, String email) {
+        String normalizedEmail = normalize(email);
+        User user = User.create(firstName, lastName, normalizedEmail);
         try {
-            return userRepository.save(user).getId();
+            User saved = userRepository.save(user);
+            return new CreatedUser(saved.getId(), saved.getEmail());
         } catch (DataIntegrityViolationException e) {
             if (isEmailUniqueViolation(e)) {
-                throw new EmailAlreadyExistsException(email);
+                throw new EmailAlreadyExistsException(normalizedEmail);
             }
             throw e;
         }

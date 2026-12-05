@@ -8,6 +8,7 @@ import com.finsight.auth.dto.RegisterRequest;
 import com.finsight.auth.dto.RegisterResponse;
 import com.finsight.auth.entity.UserIdentity;
 import com.finsight.auth.repository.UserIdentityRepository;
+import com.finsight.user.dto.CreatedUser;
 import com.finsight.user.exception.EmailAlreadyExistsException;
 import com.finsight.user.service.UserService;
 
@@ -27,11 +28,11 @@ public class AuthService {
             throw new EmailAlreadyExistsException(request.email());
         }
 
-        Long userId = userService.createUser(request.firstName(), request.lastName(), request.email());
+        CreatedUser created = userService.createUser(request.firstName(), request.lastName(), request.email());
 
         String passwordHash = passwordEncoder.encode(request.password());
-        userIdentityRepository.save(UserIdentity.local(userId, passwordHash));
+        userIdentityRepository.save(UserIdentity.local(created.id(), passwordHash));
 
-        return new RegisterResponse(userId, request.email());
+        return new RegisterResponse(created.id(), created.email());
     }
 }
