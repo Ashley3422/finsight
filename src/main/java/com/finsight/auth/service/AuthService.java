@@ -6,7 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.finsight.auth.dto.RegisterRequest;
 import com.finsight.auth.dto.RegisterResponse;
-import com.finsight.auth.entity.UserIdentityTest;
+import com.finsight.auth.entity.UserIdentity;
 import com.finsight.auth.repository.UserIdentityRepository;
 import com.finsight.user.dto.CreatedUser;
 import com.finsight.user.exception.EmailAlreadyExistsException;
@@ -31,7 +31,7 @@ public class AuthService {
         CreatedUser created = userService.createUser(request.firstName(), request.lastName(), request.email());
 
         String passwordHash = passwordEncoder.encode(request.password());
-        userIdentityRepository.save(UserIdentityTest.local(created.id(), passwordHash));
+        userIdentityRepository.save(UserIdentity.local(created.id(), passwordHash));
 
         return new RegisterResponse(created.id(), created.email());
     }
